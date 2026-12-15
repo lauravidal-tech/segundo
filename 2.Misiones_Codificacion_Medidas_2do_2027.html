@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Misiones: Bases Numéricas y Medidas Digitales · 2° Año</title>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --teal: #0e7490;
+      --indigo: #3730a3;
+      --sky: #e0f2fe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.2);
+    }
+    .header-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+    h1 { margin: 4px 0 2px; font-size: 22px; }
+    .sub { font-size: 13px; color: #e2e8f0; }
+    .hud { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .container { max-width: 1000px; margin: 22px auto 48px; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--ok));
+      transition: width 0.35s ease;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab-btn.done { border-color: var(--ok); background: var(--ok-bg); color: #065f46; }
+    .mission-title { color: var(--navy); margin: 0 0 6px; font-size: 18px; }
+    .mission-desc { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+    .lab-box {
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      border-left: 5px solid var(--indigo);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .lab-title { font-weight: 700; color: var(--indigo); font-size: 14px; margin-bottom: 6px; }
+    .bit-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .bit-cell {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 66px;
+    }
+    .bit-weight { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .bit-btn {
+      margin-top: 6px;
+      width: 42px;
+      height: 36px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 2px solid var(--navy);
+      background: #e2e8f0;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .bit-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .readout {
+      font-family: Consolas, monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .q-block { border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 14px; }
+    .q-text { font-weight: 600; margin-bottom: 8px; }
+    .opt {
+      display: block;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .opt:hover { background: var(--sky); border-color: var(--teal); }
+    .opt input { margin-right: 8px; }
+    input[type="text"], input[type="number"], select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input.inline-inp { width: 170px; margin: 0 6px; }
+    .btn {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+    .btn:hover { background: var(--navy); }
+    .btn-secondary { background: #475569; }
+    .btn-hint { background: var(--warn); }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .feedback.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok); color: #065f46; }
+    .feedback.err { display: block; background: var(--err-bg); border: 1px solid var(--err); color: #991b1b; }
+    .feedback.warn { display: block; background: var(--warn-bg); border: 1px solid var(--warn); color: #92400e; }
+    .cert-box {
+      background: linear-gradient(135deg, #f8fafc, #e0f2fe);
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .code-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 15px;
+      letter-spacing: 1px;
+      margin-top: 6px;
+    }
+    .teacher-panel {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid var(--warn);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    .mini-table th, .mini-table td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .mini-table th { background: #e2e8f0; color: var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="brand">Colegio Confluencia · Informática 2° Año (2027) · Vínculo con Matemática</div>
+        <h1>Laboratorio de Misiones: Sistemas Numéricos y Medidas Digitales</h1>
+        <div class="sub">Explorá potencias de 2, agrupamientos en base 8 y base 16, y escalas de almacenamiento</div>
+      </div>
+      <div class="hud">
+        <div class="pill" id="hud-score">Puntaje: 0 / 500</div>
+        <div class="pill" id="hud-missions">Misiones: 0 / 5</div>
+        <div class="pill" id="hud-timer">Tiempo: 00:00</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div style="flex:1; min-width:240px;">
+          <label for="student-name" style="font-size:13px; font-weight:700; color:var(--navy);">Nombre y apellido:</label><br/>
+          <input type="text" id="student-name" style="width:100%; max-width:380px;" placeholder="Ej.: Mateo Pérez - 2° B" oninput="updateCert()" />
+        </div>
+        <div>
+          <button class="btn btn-secondary" onclick="toggleTeacher()">Modo Docente (Claves)</button>
+          <button class="btn btn-secondary" onclick="resetGame()">Reiniciar Misiones</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+      <div style="font-size:12px; color:var(--muted);" id="prog-label">Progreso: 0%</div>
+
+      <div class="teacher-panel" id="teacher-panel">
+        <strong>Clave Docente — Respuestas esperadas:</strong>
+        <ul>
+          <li><strong>Misión 1 (Potencias y binario):</strong> 1) <code>10110</code> (16 + 4 + 2 = 22); 2) <code>45</code> (32 + 8 + 4 + 1); 3) cada posición hacia la izquierda multiplica el valor posicional por 2 (potencias 2⁰, 2¹, 2²...).</li>
+          <li><strong>Misión 2 (Octal — grupos de 3 bits):</strong> <code>110 101</code>₂ = <code>65</code>₈; cantidad máxima de valores por dígito octal = <code>8</code> (0 al 7); <code>7</code>₈ = <code>111</code>₂.</li>
+          <li><strong>Misión 3 (Hexadecimal — grupos de 4 bits):</strong> <code>1010 1100</code>₂ = <code>AC</code>₁₆; <code>15</code>₁₀ = <code>F</code>₁₆; patrón descubierto: 1 dígito hexa equivale a 4 bits (1 nibble, 16 combinaciones posibles).</li>
+          <li><strong>Misión 4 (Bits, Bytes, KB, MB, GB, TB):</strong> <code>3 bytes</code> = <code>24</code> bits; <code>5 MB</code> ≈ <code>5000</code> KB (en escala decimal de ×1000); <code>2 TB</code> ≈ <code>2000</code> GB.</li>
+          <li><strong>Misión 5 (Análisis matemático de escalas y archivos):</strong> 1) <code>8000</code> bits en 1000 bytes (8 bits/byte); 2) <code>500</code> fotos de 4 MB en 2 GB (2000 MB / 4 MB = 500); 3) al duplicar la cantidad de bits se duplica el rango/capacidad o se suma 1 bit más en representación posicional.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-0" onclick="selectTab(0)">Misión 1: Potencias y Binario</button>
+      <button class="tab-btn" id="tab-1" onclick="selectTab(1)">Misión 2: Octal (3 bits)</button>
+      <button class="tab-btn" id="tab-2" onclick="selectTab(2)">Misión 3: Hexa (4 bits)</button>
+      <button class="tab-btn" id="tab-3" onclick="selectTab(3)">Misión 4: Escalas de Memoria</button>
+      <button class="tab-btn" id="tab-4" onclick="selectTab(4)">Misión 5: Desafío Matemático</button>
+    </div>
+
+    <!-- MISION 1 -->
+    <div class="card mission-panel" id="panel-0">
+      <h2 class="mission-title">Misión 1 · Descubrí el Peso de las Potencias de 2 (100 pts)</h2>
+      <p class="mission-desc">En matemática, un sistema posicional asigna a cada cifra un peso según su posición. Probá encender y apagar bits en el simulador de 6 bits y descubrí cómo se arma el valor decimal.</p>
+
+      <div class="lab-box">
+        <div class="lab-title">Simulador Interactivo de 6 Bits (Base 2)</div>
+        <div class="bit-grid" id="bit-grid-m1"></div>
+        <div class="readout" id="m1-readout">Binario: 000000₂  |  Suma de potencias: 0  |  Decimal: 0₁₀</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">1. Usando el simulador, ¿cómo se escribe en binario (sin ceros innecesarios a la izquierda) el número decimal <strong>22</strong>?</div>
+        <input type="text" id="m1a1" class="inline-inp" placeholder="Ej.: 10101" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Si los bits encendidos corresponden a <code>101101</code>₂ (32 + 0 + 8 + 4 + 0 + 1), ¿qué número decimal representa?</div>
+        <input type="number" id="m1a2" class="inline-inp" placeholder="Decimal" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. Análisis matemático: ¿qué ocurre con el valor de posición de un bit cada vez que te desplazás un lugar hacia la izquierda?</div>
+        <label class="opt"><input type="radio" name="m1q3" value="a"> Se multiplica por 2 (pasa de 2ⁿ a 2ⁿ⁺¹).</label>
+        <label class="opt"><input type="radio" name="m1q3" value="b"> Se suma siempre 2 unidades.</label>
+        <label class="opt"><input type="radio" name="m1q3" value="c"> Se divide por 2.</label>
+      </div>
+
+      <button class="btn" onclick="checkMission1()">Validar Misión 1</button>
+      <button class="btn btn-hint" onclick="showHint(1)">Pista</button>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+
+    <!-- MISION 2 -->
+    <div class="card mission-panel" id="panel-1" style="display:none;">
+      <h2 class="mission-title">Misión 2 · El Atajo Octal y los Grupos de 3 Bits (100 pts)</h2>
+      <p class="mission-desc">Analizá cuántos valores distintos pueden formarse con 3 bits (2³ = 8) y cómo se agrupan de a tres para pasar de binario a octal.</p>
+
+      <div class="lab-box">
+        <div class="lab-title">Explorador de Agrupamiento Octal (3 bits = 1 dígito de 0 a 7)</div>
+        <p style="margin:0 0 8px; font-size:13px;">Ejemplo: el bloque binario <code>101</code> equivale a <code>4 + 0 + 1 = 5</code> en octal. Probá cambiar los 3 bits del explorador:</p>
+        <div class="bit-grid" id="bit-grid-m2"></div>
+        <div class="readout" id="m2-readout">Bloque 3 bits: 000₂  |  Valor octal: 0₈  |  Rango posible: 0 a 7 (8 valores)</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">1. Convertí el número binario <code>110101</code>₂ agrupándolo de a 3 bits (<code>110</code> y <code>101</code>) a base octal:</div>
+        <input type="text" id="m2a1" class="inline-inp" placeholder="Ej.: 42" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. ¿Cuántos símbolos o valores distintos puede tomar un solo dígito en sistema octal (de 0 a 7)?</div>
+        <input type="number" id="m2a2" class="inline-inp" placeholder="Cantidad" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. ¿Cuál es el bloque de 3 bits que representa al dígito octal <code>7</code>₈?</div>
+        <input type="text" id="m2a3" class="inline-inp" placeholder="3 bits (0 y 1)" />
+      </div>
+
+      <button class="btn" onclick="checkMission2()">Validar Misión 2</button>
+      <button class="btn btn-hint" onclick="showHint(2)">Pista</button>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+
+    <!-- MISION 3 -->
+    <div class="card mission-panel" id="panel-2" style="display:none;">
+      <h2 class="mission-title">Misión 3 · Hexadecimal: Bloques de 4 Bits y Letras A–F (100 pts)</h2>
+      <p class="mission-desc">Con 4 bits se obtienen 2⁴ = 16 combinaciones (0 a 15). Como el sistema decimal solo tiene cifras del 0 al 9, el hexadecimal usa las letras A, B, C, D, E y F.</p>
+
+      <div class="lab-box">
+        <div class="lab-title">Explorador Hexadecimal (4 bits = 1 dígito de 0 a F)</div>
+        <div class="bit-grid" id="bit-grid-m3"></div>
+        <div class="readout" id="m3-readout">4 bits: 0000₂  |  Decimal: 0₁₀  |  Hexadecimal: 0₁₆</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">1. Agrupá de a 4 bits el número binario <code>10101100</code>₂ (<code>1010</code> = A, <code>1100</code> = C) y escribí su equivalente hexadecimal:</div>
+        <input type="text" id="m3a1" class="inline-inp" placeholder="Ej.: 9E" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. ¿Qué letra hexadecimal representa al valor decimal <strong>15</strong>?</div>
+        <input type="text" id="m3a2" class="inline-inp" placeholder="Letra A-F" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. Descubrimiento matemático: ¿por qué los programadores usan hexadecimal para representar bloques binarios largos?</div>
+        <label class="opt"><input type="radio" name="m3q3" value="a"> Porque cada dígito hexadecimal resume exactamente 4 bits, haciendo la lectura mucho más compacta y menos propensa a errores.</label>
+        <label class="opt"><input type="radio" name="m3q3" value="b"> Porque la computadora cambia su hardware interno a base 16 cada vez que lee una letra.</label>
+        <label class="opt"><input type="radio" name="m3q3" value="c"> Porque el hexadecimal no puede representar números mayores que 9.</label>
+      </div>
+
+      <button class="btn" onclick="checkMission3()">Validar Misión 3</button>
+      <button class="btn btn-hint" onclick="showHint(3)">Pista</button>
+      <div class="feedback" id="fb-3"></div>
+    </div>
+
+    <!-- MISION 4 -->
+    <div class="card mission-panel" id="panel-3" style="display:none;">
+      <h2 class="mission-title">Misión 4 · Escalas de Almacenamiento: Bit, Byte, KB, MB, GB y TB (100 pts)</h2>
+      <p class="mission-desc">Analizá las relaciones entre unidades (1 byte = 8 bits; y en escala decimal práctica, cada salto superior multiplica aproximadamente por 1.000).</p>
+
+      <div class="lab-box">
+        <div class="lab-title">Tabla de Referencia Rápida (Escala Decimal Práctica)</div>
+        <table class="mini-table">
+          <thead>
+            <tr><th>Unidad</th><th>Relación base</th><th>Ejemplo cotidiano</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Bit (b)</strong></td><td>0 o 1 (unidad mínima)</td><td>Un interruptor apagado/encendido</td></tr>
+            <tr><td><strong>Byte (B)</strong></td><td>8 bits</td><td>Aproximadamente 1 carácter de texto</td></tr>
+            <tr><td><strong>Kilobyte (KB)</strong></td><td>~1.000 bytes</td><td>Un texto breve o correo sin imágenes</td></tr>
+            <tr><td><strong>Megabyte (MB)</strong></td><td>~1.000 KB</td><td>Una canción MP3 o foto de celular</td></tr>
+            <tr><td><strong>Gigabyte (GB)</strong></td><td>~1.000 MB</td><td>Película HD, app o memoria de celular</td></tr>
+            <tr><td><strong>Terabyte (TB)</strong></td><td>~1.000 GB</td><td>Disco rígido externo o respaldo amplio</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">1. ¿Cuántos <strong>bits</strong> hay en <code>3 bytes</code>?</div>
+        <input type="number" id="m4a1" class="inline-inp" placeholder="Cantidad de bits" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. En escala decimal práctica (×1.000), ¿cuántos <strong>KB</strong> equivalen aproximadamente a <code>5 MB</code>?</div>
+        <input type="number" id="m4a2" class="inline-inp" placeholder="Cantidad de KB" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. En escala decimal práctica (×1.000), ¿cuántos <strong>GB</strong> equivalen aproximadamente a <code>2 TB</code>?</div>
+        <input type="number" id="m4a3" class="inline-inp" placeholder="Cantidad de GB" />
+      </div>
+
+      <button class="btn" onclick="checkMission4()">Validar Misión 4</button>
+      <button class="btn btn-hint" onclick="showHint(4)">Pista</button>
+      <div class="feedback" id="fb-4"></div>
+    </div>
+
+    <!-- MISION 5 -->
+    <div class="card mission-panel" id="panel-4" style="display:none;">
+      <h2 class="mission-title">Misión 5 · Investigación Matemática: Proporciones y Capacidad (100 pts)</h2>
+      <p class="mission-desc">Combiná proporcionalidad, multiplicación y división para resolver problemas reales de almacenamiento y codificación.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. Si un archivo ocupa <code>1.000 bytes</code> y cada byte tiene <code>8 bits</code>, ¿cuántos bits en total contiene el archivo?</div>
+        <input type="number" id="m5a1" class="inline-inp" placeholder="Total de bits" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Tenés un espacio disponible de <code>2 GB</code> (aprox. <code>2.000 MB</code>) y cada foto pesa <code>4 MB</code>. ¿Cuántas fotos iguales entran como máximo?</div>
+        <input type="number" id="m5a2" class="inline-inp" placeholder="Cantidad de fotos" />
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. Análisis: si pasás de usar <code>8 bits</code> a <code>16 bits</code> para codificar valores, ¿qué sucede con la cantidad de combinaciones posibles (2ⁿ)?</div>
+        <label class="opt"><input type="radio" name="m5q3" value="a"> Crece exponencialmente (pasa de 2⁸ = 256 a 2¹⁶ = 65.536 combinaciones posibles).</label>
+        <label class="opt"><input type="radio" name="m5q3" value="b"> Solo se duplica sumando 8 valores más (pasa de 256 a 264).</label>
+        <label class="opt"><input type="radio" name="m5q3" value="c"> Se reduce a la mitad.</label>
+      </div>
+
+      <button class="btn" onclick="checkMission5()">Validar Misión 5</button>
+      <button class="btn btn-hint" onclick="showHint(5)">Pista</button>
+      <div class="feedback" id="fb-5"></div>
+    </div>
+
+    <!-- CIERRE -->
+    <div class="card cert-box">
+      <h3 style="margin:0 0 6px; color:var(--navy);">Registro de Misiones · Informática 2° Año (2027)</h3>
+      <p style="margin:0 0 8px; font-size:14px;">Al completar las 5 misiones se genera tu código con puntaje y tiempo para compartir en clase.</p>
+      <div id="cert-summary" style="font-size:14px; font-weight:600;">Estado: En progreso</div>
+      <div class="code-badge" id="cert-code">LAB27-PENDIENTE</div>
+    </div>
+  </div>
+
+  <script>
+    const scores = [0, 0, 0, 0, 0];
+    const done = [false, false, false, false, false];
+    let seconds = 0;
+    setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('hud-timer').textContent = `Tiempo: ${m}:${s}`;
+    }, 1000);
+
+    const b1 = [0, 0, 0, 0, 0, 0]; // 32, 16, 8, 4, 2, 1
+    const b2 = [0, 0, 0]; // 4, 2, 1
+    const b3 = [0, 0, 0, 0]; // 8, 4, 2, 1
+
+    function renderBitSim(containerId, arr, weights, onChange) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      arr.forEach((val, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'bit-cell';
+        cell.innerHTML = `<div class="bit-weight">2^${weights[idx]} (${Math.pow(2, weights[idx])})</div>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bit-btn' + (val ? ' on' : '');
+        btn.textContent = val;
+        btn.onclick = () => {
+          arr[idx] = arr[idx] ? 0 : 1;
+          renderBitSim(containerId, arr, weights, onChange);
+          onChange();
+        };
+        cell.appendChild(btn);
+        wrap.appendChild(cell);
+      });
+    }
+
+    function updateM1() {
+      const weights = [32, 16, 8, 4, 2, 1];
+      const parts = [];
+      let sum = 0;
+      b1.forEach((v, i) => {
+        if (v === 1) { sum += weights[i]; parts.push(String(weights[i])); }
+      });
+      const binStr = b1.join('');
+      const expr = parts.length ? parts.join(' + ') : '0';
+      document.getElementById('m1-readout').textContent =
+        `Binario: ${binStr}₂  |  Suma de potencias: ${expr}  |  Decimal: ${sum}₁₀`;
+    }
+
+    function updateM2() {
+      const val = b2[0] * 4 + b2[1] * 2 + b2[2] * 1;
+      document.getElementById('m2-readout').textContent =
+        `Bloque 3 bits: ${b2.join('')}₂  |  Valor octal: ${val}₈  |  Rango posible: 0 a 7 (8 valores)`;
+    }
+
+    function updateM3() {
+      const val = b3[0] * 8 + b3[1] * 4 + b3[2] * 2 + b3[3] * 1;
+      const hex = val.toString(16).toUpperCase();
+      document.getElementById('m3-readout').textContent =
+        `4 bits: ${b3.join('')}₂  |  Decimal: ${val}₁₀  |  Hexadecimal: ${hex}₁₆`;
+    }
+
+    renderBitSim('bit-grid-m1', b1, [5, 4, 3, 2, 1, 0], updateM1);
+    renderBitSim('bit-grid-m2', b2, [2, 1, 0], updateM2);
+    renderBitSim('bit-grid-m3', b3, [3, 2, 1, 0], updateM3);
+    updateM1(); updateM2(); updateM3();
+
+    function selectTab(idx) {
+      document.querySelectorAll('.mission-panel').forEach((p, i) => p.style.display = (i === idx) ? 'block' : 'none');
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    function setFeedback(mIdx, type, msg) {
+      const fb = document.getElementById(`fb-${mIdx}`);
+      fb.className = `feedback ${type}`;
+      fb.innerHTML = msg;
+    }
+
+    function showHint(mIdx) {
+      const hints = {
+        1: "Pista: 22 = 16 + 4 + 2. En 6 bits (32, 16, 8, 4, 2, 1) eso es 010110, o sin ceros a la izquierda: 10110.",
+        2: "Pista: 110 en binario es 4 + 2 = 6; 101 es 4 + 0 + 1 = 5. El 7 en 3 bits es 4 + 2 + 1 = 111.",
+        3: "Pista: 1010 en binario es 8 + 2 = 10 (A); 1100 es 8 + 4 = 12 (C). El 15 equivale a 8+4+2+1 = F.",
+        4: "Pista: multiplicá por 8 para pasar de bytes a bits, y por 1.000 en cada salto de escala decimal (MB→KB, TB→GB).",
+        5: "Pista: 1.000 × 8 bits; 2.000 MB ÷ 4 MB; y en potencias de 2, sumar 8 al exponente multiplica por 2⁸ = 256."
+      };
+      setFeedback(mIdx, "warn", hints[mIdx]);
+    }
+
+    function getRadio(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : null;
+    }
+
+    function finalizeMission(mIdx, right, totalQ, okMsg, retryMsg) {
+      const pts = Math.round((right / totalQ) * 100);
+      scores[mIdx - 1] = pts;
+      done[mIdx - 1] = (right >= Math.ceil(totalQ * 0.66));
+      if (done[mIdx - 1]) {
+        document.getElementById(`tab-${mIdx - 1}`).classList.add('done');
+        setFeedback(mIdx, "ok", `${okMsg} (${pts}/100 pts)`);
+      } else {
+        setFeedback(mIdx, "err", `${retryMsg} (${pts}/100 pts).`);
+      }
+      updateHud();
+    }
+
+    function checkMission1() {
+      const a1 = document.getElementById('m1a1').value.trim().replace(/^0+/, '');
+      const a2 = Number(document.getElementById('m1a2').value);
+      const q3 = getRadio('m1q3');
+      if (!a1 || Number.isNaN(a2) || !q3) {
+        setFeedback(1, "warn", "Completá las tres respuestas de la Misión 1 antes de validar.");
+        return;
+      }
+      let r = 0;
+      if (a1 === "10110") r++;
+      if (a2 === 45) r++;
+      if (q3 === "a") r++;
+      finalizeMission(1, r, 3,
+        "¡Misión 1 superada! Dominás cómo operan las potencias de 2 en binario.",
+        "Revisá la suma de potencias de 2 y el desplazamiento posicional.");
+    }
+
+    function checkMission2() {
+      const a1 = document.getElementById('m2a1').value.trim();
+      const a2 = Number(document.getElementById('m2a2').value);
+      const a3 = document.getElementById('m2a3').value.trim();
+      if (!a1 || Number.isNaN(a2) || !a3) {
+        setFeedback(2, "warn", "Completá los tres campos de la Misión 2.");
+        return;
+      }
+      let r = 0;
+      if (a1 === "65") r++;
+      if (a2 === 8) r++;
+      if (a3 === "111") r++;
+      finalizeMission(2, r, 3,
+        "¡Misión 2 superada! Dominás el agrupamiento octal de 3 bits.",
+        "Repasá los grupos de 3 bits (4, 2, 1) y los 8 valores octales.");
+    }
+
+    function checkMission3() {
+      const a1 = document.getElementById('m3a1').value.trim().toUpperCase();
+      const a2 = document.getElementById('m3a2').value.trim().toUpperCase();
+      const q3 = getRadio('m3q3');
+      if (!a1 || !a2 || !q3) {
+        setFeedback(3, "warn", "Completá las tres respuestas de la Misión 3.");
+        return;
+      }
+      let r = 0;
+      if (a1 === "AC") r++;
+      if (a2 === "F") r++;
+      if (q3 === "a") r++;
+      finalizeMission(3, r, 3,
+        "¡Misión 3 superada! Ya manejás bloques de 4 bits y símbolos hexadecimales.",
+        "Revisá la correspondencia de 4 bits (8, 4, 2, 1) con 0–9 y A–F.");
+    }
+
+    function checkMission4() {
+      const a1 = Number(document.getElementById('m4a1').value);
+      const a2 = Number(document.getElementById('m4a2').value);
+      const a3 = Number(document.getElementById('m4a3').value);
+      if (Number.isNaN(a1) || Number.isNaN(a2) || Number.isNaN(a3)) {
+        setFeedback(4, "warn", "Ingresá valores numéricos en las tres conversiones.");
+        return;
+      }
+      let r = 0;
+      if (a1 === 24) r++;
+      if (a2 === 5000) r++;
+      if (a3 === 2000) r++;
+      finalizeMission(4, r, 3,
+        "¡Misión 4 superada! Calculaste bien bits, bytes, KB, MB, GB y TB.",
+        "Verificá 1 byte = 8 bits y la escala decimal práctica de ×1.000.");
+    }
+
+    function checkMission5() {
+      const a1 = Number(document.getElementById('m5a1').value);
+      const a2 = Number(document.getElementById('m5a2').value);
+      const q3 = getRadio('m5q3');
+      if (Number.isNaN(a1) || Number.isNaN(a2) || !q3) {
+        setFeedback(5, "warn", "Respondé los tres desafíos matemáticos de la Misión 5.");
+        return;
+      }
+      let r = 0;
+      if (a1 === 8000) r++;
+      if (a2 === 500) r++;
+      if (q3 === "a") r++;
+      finalizeMission(5, r, 3,
+        "¡Misión 5 superada! Conectaste informática y matemática con precisión.",
+        "Revisá las multiplicaciones/divisiones y el crecimiento exponencial 2ⁿ.");
+    }
+
+    function updateHud() {
+      const total = scores.reduce((a, b) => a + b, 0);
+      const completed = done.filter(Boolean).length;
+      const pct = Math.round((completed / 5) * 100);
+      document.getElementById('hud-score').textContent = `Puntaje: ${total} / 500`;
+      document.getElementById('hud-missions').textContent = `Misiones: ${completed} / 5`;
+      document.getElementById('prog-bar').style.width = `${pct}%`;
+      document.getElementById('prog-label').textContent = `Progreso: ${pct}% (${completed} de 5 misiones completadas)`;
+      updateCert();
+    }
+
+    function updateCert() {
+      const total = scores.reduce((a, b) => a + b, 0);
+      const completed = done.filter(Boolean).length;
+      const name = document.getElementById('student-name').value.trim() || 'Estudiante';
+      if (completed === 5) {
+        document.getElementById('cert-summary').textContent =
+          `¡Todas las misiones completadas! ${name} logró ${total}/500 puntos en ${seconds} segundos.`;
+        document.getElementById('cert-code').textContent = `M2-2027-${total}-${seconds}S`;
+      } else {
+        document.getElementById('cert-summary').textContent =
+          `Estado (${name}): ${completed}/5 misiones superadas · Puntaje: ${total}/500.`;
+        document.getElementById('cert-code').textContent = "LAB27-PENDIENTE";
+      }
+    }
+
+    function toggleTeacher() {
+      const tp = document.getElementById('teacher-panel');
+      tp.style.display = (tp.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function resetGame() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>

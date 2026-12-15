@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión de Revisión · Informática 2° Año · Colegio Confluencia</title>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --teal: #0e7490;
+      --sky: #e0f2fe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.2);
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-tag {
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 4px 0 2px;
+      font-size: 22px;
+    }
+    .sub {
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .hud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 980px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--ok));
+      transition: width 0.35s ease;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .tab-btn.done {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: #065f46;
+    }
+    .mission-title {
+      color: var(--navy);
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .mission-desc {
+      color: var(--muted);
+      margin: 0 0 14px;
+      font-size: 14px;
+    }
+    .q-block {
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+    .q-text {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .opt {
+      display: block;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .opt:hover { background: var(--sky); border-color: var(--teal); }
+    .opt input { margin-right: 8px; }
+    select, input[type="text"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+    }
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) {
+      .match-row { grid-template-columns: 1fr; }
+    }
+    .btn {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+    .btn:hover { background: var(--navy); }
+    .btn-secondary {
+      background: #475569;
+    }
+    .btn-hint {
+      background: var(--warn);
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .feedback.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok); color: #065f46; }
+    .feedback.err { display: block; background: var(--err-bg); border: 1px solid var(--err); color: #991b1b; }
+    .feedback.warn { display: block; background: var(--warn-bg); border: 1px solid var(--warn); color: #92400e; }
+    .cert-box {
+      background: linear-gradient(135deg, #f8fafc, #e0f2fe);
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .code-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 15px;
+      letter-spacing: 1px;
+      margin-top: 6px;
+    }
+    .teacher-panel {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid var(--warn);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="brand-tag">Colegio Confluencia · Informática 2° Año (2027)</div>
+        <h1>Escape Room y Misiones: Revisión de 1° Año</h1>
+        <div class="sub">Superá las 5 misiones del sistema informático y desbloqueá tu código de revisión</div>
+      </div>
+      <div class="hud">
+        <div class="pill" id="hud-score">Puntos: 0 / 500</div>
+        <div class="pill" id="hud-missions">Misiones: 0 / 5</div>
+        <div class="pill" id="hud-timer">Tiempo: 00:00</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div style="flex:1; min-width:240px;">
+          <label for="student-name" style="font-size:13px; font-weight:700; color:var(--navy);">Nombre y apellido del/de la estudiante:</label><br/>
+          <input type="text" id="student-name" placeholder="Ej.: Sofía Gómez - 2° A" oninput="updateCert()" />
+        </div>
+        <div>
+          <button class="btn btn-secondary" onclick="toggleTeacher()">Modo Docente (Claves)</button>
+          <button class="btn btn-secondary" onclick="resetAll()">Reiniciar Misión</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+      <div style="font-size:12px; color:var(--muted);" id="prog-label">Progreso total: 0%</div>
+
+      <div class="teacher-panel" id="teacher-panel">
+        <strong>Clave Docente — Respuestas orientativas por misión:</strong>
+        <ul>
+          <li><strong>Misión 1 (Fundamentos y 5 recursos):</strong> 1) Informática ≠ ofimática / sistema con realimentación; 2) Técnico = mantenimiento físico/redes; 3) El usuario como eje que transforma datos en información.</li>
+          <li><strong>Misión 2 (Software y compresión):</strong> 1) Software de sistema (SO/drivers); 2) Sin pérdida (lossless) conserva el 100% (ZIP); 3) Compiladores/intérpretes/IDE.</li>
+          <li><strong>Misión 3 (Hardware y memorias):</strong> 1) RAM = rápida y volátil; 2) Almacenamiento secundario = permanente (SSD/HDD/pendrive); 3) Entrada vs. salida/comunicación.</li>
+          <li><strong>Misión 4 (Datos, información y cualidades):</strong> 1) Dato sin contexto vs. información con contexto; 2) Cualidades: precisa, exacta, oportuna, significativa, íntegra; 3) Sensible = acceso restringido.</li>
+          <li><strong>Misión 5 (Las 7 operaciones del sistema):</strong> Emparejar Entrada, Tratamiento, Salida, Almacenamiento, Recuperación, Transmisión y Recepción con su ejemplo correcto.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" id="tab-0" onclick="selectTab(0)">Misión 1: Sistema y Recursos</button>
+      <button class="tab-btn" id="tab-1" onclick="selectTab(1)">Misión 2: Software</button>
+      <button class="tab-btn" id="tab-2" onclick="selectTab(2)">Misión 3: Hardware</button>
+      <button class="tab-btn" id="tab-3" onclick="selectTab(3)">Misión 4: Datos y Seguridad</button>
+      <button class="tab-btn" id="tab-4" onclick="selectTab(4)">Misión 5: 7 Operaciones</button>
+    </div>
+
+    <!-- MISION 1 -->
+    <div class="card mission-panel" id="panel-0">
+      <h2 class="mission-title">Misión 1 · El Núcleo del Sistema Informático (100 pts)</h2>
+      <p class="mission-desc">Activá los accesos del laboratorio verificando la diferencia entre informática y ofimática, los 5 recursos y los perfiles humanos.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. ¿Cuál afirmación expresa mejor la diferencia entre informática y ofimática?</div>
+        <label class="opt"><input type="radio" name="m1q1" value="a"> Usar Excel o Word es informática; crear un sistema informático es ofimática.</label>
+        <label class="opt"><input type="radio" name="m1q1" value="b"> La informática estudia el tratamiento automático de la información; usar Word o Excel como herramienta de oficina es ofimática.</label>
+        <label class="opt"><input type="radio" name="m1q1" value="c"> No existe diferencia: ambos términos significan exactamente lo mismo.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Dentro del Recurso Humano, ¿quién se encarga principalmente de instalar, mantener y reparar equipos y redes?</div>
+        <label class="opt"><input type="radio" name="m1q2" value="a"> Técnico</label>
+        <label class="opt"><input type="radio" name="m1q2" value="b"> Usuario final de planillas</label>
+        <label class="opt"><input type="radio" name="m1q2" value="c"> Dato de entrada</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. En el enfoque sistémico de la computadora, ¿qué función cumple la realimentación?</div>
+        <label class="opt"><input type="radio" name="m1q3" value="a"> Borrar la memoria RAM cada cinco minutos.</label>
+        <label class="opt"><input type="radio" name="m1q3" value="b"> Utilizar la salida o resultado para evaluar, corregir o mejorar futuras entradas/procesos.</label>
+        <label class="opt"><input type="radio" name="m1q3" value="c"> Reemplazar al procesador por un teclado.</label>
+      </div>
+
+      <button class="btn" onclick="checkMission1()">Validar Misión 1</button>
+      <button class="btn btn-hint" onclick="showHint(1)">Pista</button>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+
+    <!-- MISION 2 -->
+    <div class="card mission-panel" id="panel-1" style="display:none;">
+      <h2 class="mission-title">Misión 2 · Clasificación del Software y Compresión (100 pts)</h2>
+      <p class="mission-desc">Diagnosticá el componente lógico del equipo y elegí el tipo de software adecuado.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. Un sistema operativo (como Windows, Linux o Android) y los drivers pertenecen a:</div>
+        <label class="opt"><input type="radio" name="m2q1" value="a"> Software de sistema</label>
+        <label class="opt"><input type="radio" name="m2q1" value="b"> Software de compresión con pérdida</label>
+        <label class="opt"><input type="radio" name="m2q1" value="c"> Hardware de salida</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Si comprimís un documento o planilla y necesitás recuperar el 100 % exacto de los datos originales al descomprimir, usás:</div>
+        <label class="opt"><input type="radio" name="m2q2" value="a"> Compresión sin pérdida (lossless), por ejemplo ZIP</label>
+        <label class="opt"><input type="radio" name="m2q2" value="b"> Compresión con pérdida (lossy), por ejemplo MP3</label>
+        <label class="opt"><input type="radio" name="m2q2" value="c"> Un controlador de impresora</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. ¿Qué herramientas corresponden al software de programación?</div>
+        <label class="opt"><input type="radio" name="m2q3" value="a"> Editores de código, compiladores/intérpretes, depuradores e IDE</label>
+        <label class="opt"><input type="radio" name="m2q3" value="b"> Parlantes, monitor y mouse</label>
+        <label class="opt"><input type="radio" name="m2q3" value="c"> Hojas sueltas y carpetas de papel</label>
+      </div>
+
+      <button class="btn" onclick="checkMission2()">Validar Misión 2</button>
+      <button class="btn btn-hint" onclick="showHint(2)">Pista</button>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+
+    <!-- MISION 3 -->
+    <div class="card mission-panel" id="panel-2" style="display:none;">
+      <h2 class="mission-title">Misión 3 · Hardware, Memorias y Almacenamiento (100 pts)</h2>
+      <p class="mission-desc">Evitá perder información por confusiones entre memoria volátil, almacenamiento permanente y periféricos.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. ¿Cuál es una característica clave de la memoria RAM?</div>
+        <label class="opt"><input type="radio" name="m3q1" value="a"> Es rápida y volátil: pierde su contenido cuando se apaga la computadora.</label>
+        <label class="opt"><input type="radio" name="m3q1" value="b"> Es un cable de red que conecta routers.</label>
+        <label class="opt"><input type="radio" name="m3q1" value="c"> Imprime documentos en papel.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. ¿Qué conjunto corresponde a almacenamiento secundario?</div>
+        <label class="opt"><input type="radio" name="m3q2" value="a"> Teclado, micrófono y cámara web</label>
+        <label class="opt"><input type="radio" name="m3q2" value="b"> Disco rígido (HDD), SSD, pendrive y tarjeta SD</label>
+        <label class="opt"><input type="radio" name="m3q2" value="c"> Parlantes y auriculares</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. Un escáner y un micrófono cumplen principalmente funciones de:</div>
+        <label class="opt"><input type="radio" name="m3q3" value="a"> Dispositivos de entrada</label>
+        <label class="opt"><input type="radio" name="m3q3" value="b"> Dispositivos de salida</label>
+        <label class="opt"><input type="radio" name="m3q3" value="c"> Software de aplicación</label>
+      </div>
+
+      <button class="btn" onclick="checkMission3()">Validar Misión 3</button>
+      <button class="btn btn-hint" onclick="showHint(3)">Pista</button>
+      <div class="feedback" id="fb-3"></div>
+    </div>
+
+    <!-- MISION 4 -->
+    <div class="card mission-panel" id="panel-3" style="display:none;">
+      <h2 class="mission-title">Misión 4 · Datos, Información, Cualidades y Seguridad (100 pts)</h2>
+      <p class="mission-desc">Transformá registros sueltos en información confiable y protegé los datos sensibles.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. El número suelto «1570,38» sin contexto es un ejemplo de:</div>
+        <label class="opt"><input type="radio" name="m4q1" value="a"> Dato en bruto</label>
+        <label class="opt"><input type="radio" name="m4q1" value="b"> Sistema operativo</label>
+        <label class="opt"><input type="radio" name="m4q1" value="c"> Dispositivo de salida</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Si un informe llega tarde, cuando la decisión ya fue tomada, ¿qué cualidad de la información falla?</div>
+        <label class="opt"><input type="radio" name="m4q2" value="a"> Oportuna</label>
+        <label class="opt"><input type="radio" name="m4q2" value="b"> Volátil</label>
+        <label class="opt"><input type="radio" name="m4q2" value="c"> Magnética</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. Según su valor estratégico, la información que solo debe conocer personal expresamente autorizado se denomina:</div>
+        <label class="opt"><input type="radio" name="m4q3" value="a"> Información sensible</label>
+        <label class="opt"><input type="radio" name="m4q3" value="b"> Dato huérfano</label>
+        <label class="opt"><input type="radio" name="m4q3" value="c"> Periférico mixto</label>
+      </div>
+
+      <button class="btn" onclick="checkMission4()">Validar Misión 4</button>
+      <button class="btn btn-hint" onclick="showHint(4)">Pista</button>
+      <div class="feedback" id="fb-4"></div>
+    </div>
+
+    <!-- MISION 5 -->
+    <div class="card mission-panel" id="panel-4" style="display:none;">
+      <h2 class="mission-title">Misión 5 · Las 7 Operaciones del Sistema (100 pts)</h2>
+      <p class="mission-desc">Uní cada operación fundamental de la computadora con el ejemplo que la representa.</p>
+
+      <div class="match-row">
+        <div><strong>1. Entrada de datos</strong></div>
+        <select id="op1">
+          <option value="">-- Elegí un ejemplo --</option>
+          <option value="entrada">Escribir un texto con el teclado</option>
+          <option value="tratamiento">Ordenar alfabéticamente una lista o calcular totales</option>
+          <option value="salida">Mostrar el resultado en monitor o impresora</option>
+          <option value="almacenamiento">Guardar un archivo de forma permanente en el disco/SSD</option>
+          <option value="recuperacion">Abrir un archivo ya guardado para seguir trabajando</option>
+          <option value="transmision">Enviar un trabajo por correo o red a otro equipo</option>
+          <option value="recepcion">Recibir un mensaje o archivo desde la red</option>
+        </select>
+      </div>
+
+      <div class="match-row">
+        <div><strong>2. Tratamiento de datos</strong></div>
+        <select id="op2">
+          <option value="">-- Elegí un ejemplo --</option>
+          <option value="entrada">Escribir un texto con el teclado</option>
+          <option value="tratamiento">Ordenar alfabéticamente una lista o calcular totales</option>
+          <option value="salida">Mostrar el resultado en monitor o impresora</option>
+          <option value="almacenamiento">Guardar un archivo de forma permanente en el disco/SSD</option>
+          <option value="recuperacion">Abrir un archivo ya guardado para seguir trabajando</option>
+          <option value="transmision">Enviar un trabajo por correo o red a otro equipo</option>
+          <option value="recepcion">Recibir un mensaje o archivo desde la red</option>
+        </select>
+      </div>
+
+      <div class="match-row">
+        <div><strong>3. Salida de información</strong></div>
+        <select id="op3">
+          <option value="">-- Elegí un ejemplo --</option>
+          <option value="entrada">Escribir un texto con el teclado</option>
+          <option value="tratamiento">Ordenar alfabéticamente una lista o calcular totales</option>
+          <option value="salida">Mostrar el resultado en monitor o impresora</option>
+          <option value="almacenamiento">Guardar un archivo de forma permanente en el disco/SSD</option>
+          <option value="recuperacion">Abrir un archivo ya guardado para seguir trabajando</option>
+          <option value="transmision">Enviar un trabajo por correo o red a otro equipo</option>
+          <option value="recepcion">Recibir un mensaje o archivo desde la red</option>
+        </select>
+      </div>
+
+      <div class="match-row">
+        <div><strong>4. Almacenamiento</strong></div>
+        <select id="op4">
+          <option value="">-- Elegí un ejemplo --</option>
+          <option value="entrada">Escribir un texto con el teclado</option>
+          <option value="tratamiento">Ordenar alfabéticamente una lista o calcular totales</option>
+          <option value="salida">Mostrar el resultado en monitor o impresora</option>
+          <option value="almacenamiento">Guardar un archivo de forma permanente en el disco/SSD</option>
+          <option value="recuperacion">Abrir un archivo ya guardado para seguir trabajando</option>
+          <option value="transmision">Enviar un trabajo por correo o red a otro equipo</option>
+          <option value="recepcion">Recibir un mensaje o archivo desde la red</option>
+        </select>
+      </div>
+
+      <div class="match-row">
+        <div><strong>5. Recuperación</strong></div>
+        <select id="op5">
+          <option value="">-- Elegí un ejemplo --</option>
+          <option value="entrada">Escribir un texto con el teclado</option>
+          <option value="tratamiento">Ordenar alfabéticamente una lista o calcular totales</option>
+          <option value="salida">Mostrar el resultado en monitor o impresora</option>
+          <option value="almacenamiento">Guardar un archivo de forma permanente en el disco/SSD</option>
+          <option value="recuperacion">Abrir un archivo ya guardado para seguir trabajando</option>
+          <option value="transmision">Enviar un trabajo por correo o red a otro equipo</option>
+          <option value="recepcion">Recibir un mensaje o archivo desde la red</option>
+        </select>
+      </div>
+
+      <div class="match-row">
+        <div><strong>6. Transmisión</strong></div>
+        <select id="op6">
+          <option value="">-- Elegí un ejemplo --</option>
+          <option value="entrada">Escribir un texto con el teclado</option>
+          <option value="tratamiento">Ordenar alfabéticamente una lista o calcular totales</option>
+          <option value="salida">Mostrar el resultado en monitor o impresora</option>
+          <option value="almacenamiento">Guardar un archivo de forma permanente en el disco/SSD</option>
+          <option value="recuperacion">Abrir un archivo ya guardado para seguir trabajando</option>
+          <option value="transmision">Enviar un trabajo por correo o red a otro equipo</option>
+          <option value="recepcion">Recibir un mensaje o archivo desde la red</option>
+        </select>
+      </div>
+
+      <div class="match-row">
+        <div><strong>7. Recepción</strong></div>
+        <select id="op7">
+          <option value="">-- Elegí un ejemplo --</option>
+          <option value="entrada">Escribir un texto con el teclado</option>
+          <option value="tratamiento">Ordenar alfabéticamente una lista o calcular totales</option>
+          <option value="salida">Mostrar el resultado en monitor o impresora</option>
+          <option value="almacenamiento">Guardar un archivo de forma permanente en el disco/SSD</option>
+          <option value="recuperacion">Abrir un archivo ya guardado para seguir trabajando</option>
+          <option value="transmision">Enviar un trabajo por correo o red a otro equipo</option>
+          <option value="recepcion">Recibir un mensaje o archivo desde la red</option>
+        </select>
+      </div>
+
+      <button class="btn" onclick="checkMission5()">Validar Misión 5</button>
+      <button class="btn btn-hint" onclick="showHint(5)">Pista</button>
+      <div class="feedback" id="fb-5"></div>
+    </div>
+
+    <!-- CIERRE / CERTIFICADO -->
+    <div class="card cert-box" id="cert-box">
+      <h3 style="margin:0 0 6px; color:var(--navy);">Registro de Revisión · 2° Año (Ciclo Lectivo 2027)</h3>
+      <p style="margin:0 0 8px; font-size:14px;">
+        Completá las 5 misiones para obtener tu código de cierre de revisión y presentarlo en clase.
+      </p>
+      <div id="cert-summary" style="font-size:14px; font-weight:600;">Estado: En progreso</div>
+      <div class="code-badge" id="cert-code">CONFLUENCIA-2DO-PENDIENTE</div>
+    </div>
+  </div>
+
+  <script>
+    const scores = [0, 0, 0, 0, 0];
+    const done = [false, false, false, false, false];
+    let seconds = 0;
+    setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('hud-timer').textContent = `Tiempo: ${m}:${s}`;
+    }, 1000);
+
+    function selectTab(idx) {
+      document.querySelectorAll('.mission-panel').forEach((p, i) => {
+        p.style.display = (i === idx) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+    }
+
+    function getRadio(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : null;
+    }
+
+    function setFeedback(mIdx, type, msg) {
+      const fb = document.getElementById(`fb-${mIdx}`);
+      fb.className = `feedback ${type}`;
+      fb.innerHTML = msg;
+    }
+
+    function showHint(mIdx) {
+      const hints = {
+        1: "Pista: Pensá quién repara los equipos (técnico) y qué significa realimentar un proceso.",
+        2: "Pista: El SO gobierna el hardware; 'sin pérdida' conserva cada bit original; 'IDE' agrupa herramientas para programar.",
+        3: "Pista: RAM es memoria principal volátil; HDD/SSD/pendrive guardan de forma permanente.",
+        4: "Pista: Un dato aislado no tiene contexto; 'oportuna' habla del momento; 'sensible' exige acceso autorizado.",
+        5: "Pista: Distinguí guardar en disco (almacenamiento) de abrir algo guardado (recuperación), y enviar (transmisión) de recibir (recepción)."
+      };
+      setFeedback(mIdx, "warn", hints[mIdx]);
+    }
+
+    function gradeMcq(mIdx, answers, okText, partialText) {
+      const keys = Object.keys(answers);
+      if (keys.some(k => !getRadio(k))) {
+        setFeedback(mIdx, "warn", "Respondé todas las preguntas de la misión antes de validar.");
+        return;
+      }
+      let right = 0;
+      keys.forEach(k => { if (getRadio(k) === answers[k]) right++; });
+      const pts = Math.round((right / keys.length) * 100);
+      scores[mIdx - 1] = pts;
+      done[mIdx - 1] = (pts >= 66);
+      if (done[mIdx - 1]) {
+        document.getElementById(`tab-${mIdx - 1}`).classList.add('done');
+        setFeedback(mIdx, "ok", `${okText} (${pts}/100 pts)`);
+      } else {
+        setFeedback(mIdx, "err", `${partialText} (${pts}/100 pts). Revisá tus respuestas y volvé a intentar.`);
+      }
+      updateHud();
+    }
+
+    function checkMission1() {
+      gradeMcq(1, { m1q1: "b", m1q2: "a", m1q3: "b" },
+        "¡Misión 1 superada! Dominás la base sistémica, los recursos y la realimentación.",
+        "Algunas respuestas necesitan ajuste.");
+    }
+    function checkMission2() {
+      gradeMcq(2, { m2q1: "a", m2q2: "a", m2q3: "a" },
+        "¡Misión 2 superada! Identificás bien software de sistema, compresión y programación.",
+        "Repasá las categorías de software y los tipos de compresión.");
+    }
+    function checkMission3() {
+      gradeMcq(3, { m3q1: "a", m3q2: "b", m3q3: "a" },
+        "¡Misión 3 superada! Diferenciás RAM, almacenamiento secundario y periféricos.",
+        "Revisá la diferencia entre memoria volátil, almacenamiento y entrada.");
+    }
+    function checkMission4() {
+      gradeMcq(4, { m4q1: "a", m4q2: "a", m4q3: "a" },
+        "¡Misión 4 superada! Reconocés datos, cualidades de la información y seguridad.",
+        "Revisá el concepto de dato, oportunidad y nivel sensible.");
+    }
+
+    function checkMission5() {
+      const expected = ["entrada", "tratamiento", "salida", "almacenamiento", "recuperacion", "transmision", "recepcion"];
+      const vals = expected.map((_, i) => document.getElementById(`op${i + 1}`).value);
+      if (vals.some(v => !v)) {
+        setFeedback(5, "warn", "Seleccioná un ejemplo para cada una de las 7 operaciones.");
+        return;
+      }
+      let right = 0;
+      vals.forEach((v, i) => { if (v === expected[i]) right++; });
+      const pts = Math.round((right / expected.length) * 100);
+      scores[4] = pts;
+      done[4] = (right >= 5);
+      if (done[4]) {
+        document.getElementById("tab-4").classList.add("done");
+        setFeedback(5, "ok", `¡Misión 5 superada! Acertaste ${right}/7 operaciones (${pts}/100 pts).`);
+      } else {
+        setFeedback(5, "err", `Acertaste ${right}/7 operaciones (${pts}/100 pts). Revisá cuáles quedaron intercambiadas.`);
+      }
+      updateHud();
+    }
+
+    function updateHud() {
+      const total = scores.reduce((a, b) => a + b, 0);
+      const completed = done.filter(Boolean).length;
+      const pct = Math.round((completed / 5) * 100);
+      document.getElementById("hud-score").textContent = `Puntos: ${total} / 500`;
+      document.getElementById("hud-missions").textContent = `Misiones: ${completed} / 5`;
+      document.getElementById("prog-bar").style.width = `${pct}%`;
+      document.getElementById("prog-label").textContent = `Progreso total: ${pct}% (${completed} de 5 misiones completadas)`;
+      updateCert();
+    }
+
+    function updateCert() {
+      const total = scores.reduce((a, b) => a + b, 0);
+      const completed = done.filter(Boolean).length;
+      const name = document.getElementById("student-name").value.trim() || "Estudiante";
+      if (completed === 5) {
+        const code = `CF27-${total}-${seconds}S`;
+        document.getElementById("cert-summary").textContent =
+          `¡Revisión completada! ${name} obtuvo ${total}/500 puntos en ${seconds} segundos.`;
+        document.getElementById("cert-code").textContent = code;
+      } else {
+        document.getElementById("cert-summary").textContent =
+          `Estado (${name}): ${completed}/5 misiones completadas · Puntaje actual: ${total}/500.`;
+        document.getElementById("cert-code").textContent = "CONFLUENCIA-2DO-PENDIENTE";
+      }
+    }
+
+    function toggleTeacher() {
+      const tp = document.getElementById("teacher-panel");
+      tp.style.display = (tp.style.display === "block") ? "none" : "block";
+    }
+
+    function resetAll() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misiones de Hardware · Informática 2° Año (2027)</title>
+  <style>
+    :root {
+      --navy: #162a45;
+      --teal: #0f766e;
+      --slate: #334155;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --sky: #e0f2fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: 0 3px 10px rgba(22, 42, 69, 0.2);
+    }
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #99f6e4; font-weight: 700; }
+    h1 { margin: 4px 0 2px; font-size: 22px; }
+    .sub { font-size: 13px; color: #e2e8f0; }
+    .hud { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .container { max-width: 1020px; margin: 22px auto 48px; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin: 10px 0 6px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--ok)); transition: width 0.35s ease; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab-btn.done { border-color: var(--ok); background: var(--ok-bg); color: #065f46; }
+    .m-title { color: var(--navy); margin: 0 0 6px; font-size: 18px; }
+    .m-desc { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+    .case-box {
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      border-left: 5px solid var(--teal);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .q-block { border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 14px; }
+    .q-text { font-weight: 600; margin-bottom: 8px; }
+    .opt {
+      display: block;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .opt:hover { background: var(--sky); border-color: var(--teal); }
+    .opt input { margin-right: 8px; }
+    select, input[type="text"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 8px;
+      margin-top: 10px;
+    }
+    .btn:hover { background: var(--navy); }
+    .btn-sec { background: #475569; }
+    .btn-hint { background: var(--warn); }
+    .feedback { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 14px; display: none; }
+    .feedback.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok); color: #065f46; }
+    .feedback.err { display: block; background: var(--err-bg); border: 1px solid var(--err); color: #991b1b; }
+    .feedback.warn { display: block; background: var(--warn-bg); border: 1px solid var(--warn); color: #92400e; }
+    .cert-box {
+      background: linear-gradient(135deg, #f8fafc, #ccfbf1);
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .code-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 15px;
+      letter-spacing: 1px;
+      margin-top: 6px;
+    }
+    .teacher-panel {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid var(--warn);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="brand">Colegio Confluencia · Informática 2° Año (2027) · Módulo 3: Hardware</div>
+        <h1>Laboratorio de Misiones: Flujo de Datos, Periféricos y Almacenamiento</h1>
+        <div class="sub">Analizá el sentido del flujo, clasificá dispositivos y elegí soportes según cada escenario</div>
+      </div>
+      <div class="hud">
+        <div class="pill" id="hud-score">Puntaje: 0 / 500</div>
+        <div class="pill" id="hud-missions">Misiones: 0 / 5</div>
+        <div class="pill" id="hud-timer">Tiempo: 00:00</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div style="flex:1; min-width:240px;">
+          <label for="student-name" style="font-size:13px; font-weight:700; color:var(--navy);">Nombre y apellido:</label><br/>
+          <input type="text" id="student-name" style="width:100%; max-width:380px;" placeholder="Ej.: Camila Gómez - 2° A" oninput="updateCert()" />
+        </div>
+        <div>
+          <button class="btn btn-sec" onclick="toggleTeacher()">Modo Docente (Claves)</button>
+          <button class="btn btn-sec" onclick="resetGame()">Reiniciar Misiones</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+      <div style="font-size:12px; color:var(--muted);" id="prog-label">Progreso: 0%</div>
+
+      <div class="teacher-panel" id="teacher-panel">
+        <strong>Clave Docente — Respuestas esperadas (Módulo 3):</strong>
+        <ul>
+          <li><strong>Misión 1 (Flujo de datos):</strong> 1) Entrada (exterior → PC); 2) Salida (PC → exterior); 3) no es unidireccional de entrada o salida clásica, sino de red/comunicación bidireccional.</li>
+          <li><strong>Misión 2 (Entrada vs. Salida):</strong> 1) Escáner = Entrada; 2) Plotter = Salida; 3) Lector de código QR = Entrada.</li>
+          <li><strong>Misión 3 (Almacenamiento HDD, Sólido y Óptico):</strong> 1) HDD (alta capacidad a menor costo por GB y respaldos masivos); 2) Estado sólido / Flash (SSD/NVMe, sin partes móviles y alta velocidad/resistencia); 3) Óptico (CD/DVD/BD, lectura/grabación por láser).</li>
+          <li><strong>Misión 4 (Comunicación y redes):</strong> 1) Módem; 2) Router; 3) Switch.</li>
+          <li><strong>Misión 5 (Dispositivos mixtos):</strong> 1) Pantalla táctil (muestra imagen y detecta pulsaciones); 2) Impresora multifunción (imprime y escanea); 3) Casco de realidad virtual/mixta.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-0" onclick="selectTab(0)">Misión 1: Dirección del Flujo</button>
+      <button class="tab-btn" id="tab-1" onclick="selectTab(1)">Misión 2: Entrada y Salida</button>
+      <button class="tab-btn" id="tab-2" onclick="selectTab(2)">Misión 3: Almacenamiento</button>
+      <button class="tab-btn" id="tab-3" onclick="selectTab(3)">Misión 4: Conectividad y Red</button>
+      <button class="tab-btn" id="tab-4" onclick="selectTab(4)">Misión 5: Dispositivos Mixtos</button>
+    </div>
+
+    <!-- MISION 1 -->
+    <div class="card mission-panel" id="panel-0">
+      <h2 class="m-title">Misión 1 · Analizá el Flujo de Información (100 pts)</h2>
+      <p class="m-desc">Los periféricos permiten que la CPU y la memoria interactúen con el entorno. Descubrí qué indica la dirección del flujo en cada caso.</p>
+
+      <div class="case-box">
+        <strong>Pista conceptual:</strong> La <em>entrada</em> lleva datos desde el mundo físico/usuario hacia la computadora; la <em>salida</em> lleva resultados procesados desde la computadora hacia el exterior; la <em>comunicación</em> intercambia paquetes entre equipos o redes.
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">1. Un micrófono capta tu voz y envía señales digitales hacia la computadora. ¿Qué flujo y categoría representa?</div>
+        <label class="opt"><input type="radio" name="m1q1" value="a"> Entrada: flujo desde el exterior/usuario hacia la computadora.</label>
+        <label class="opt"><input type="radio" name="m1q1" value="b"> Salida: flujo desde la computadora hacia el parlante.</label>
+        <label class="opt"><input type="radio" name="m1q1" value="c"> Almacenamiento: guarda la voz de forma permanente en la RAM.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Un monitor OLED o un proyector reciben datos ya procesados. ¿Hacia dónde va el flujo principal?</div>
+        <label class="opt"><input type="radio" name="m1q2" value="a"> Desde la computadora hacia el exterior (salida visual).</label>
+        <label class="opt"><input type="radio" name="m1q2" value="b"> Desde el exterior hacia el procesador.</label>
+        <label class="opt"><input type="radio" name="m1q2" value="c"> Solo entre discos magnéticos.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. ¿Por qué los dispositivos de comunicación no se definen simplemente como "solo entrada" o "solo salida"?</div>
+        <label class="opt"><input type="radio" name="m1q3" value="a"> Porque operan de forma bidireccional enviando y recibiendo datos entre equipos o redes.</label>
+        <label class="opt"><input type="radio" name="m1q3" value="b"> Porque no transmiten ni reciben señales eléctricas o inalámbricas.</label>
+        <label class="opt"><input type="radio" name="m1q3" value="c"> Porque solo funcionan cuando se apaga el equipo.</label>
+      </div>
+
+      <button class="btn" onclick="checkM1()">Validar Misión 1</button>
+      <button class="btn btn-hint" onclick="showHint(1)">Pista</button>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+
+    <!-- MISION 2 -->
+    <div class="card mission-panel" id="panel-1" style="display:none;">
+      <h2 class="m-title">Misión 2 · Clasificá Periféricos de Entrada y Salida (100 pts)</h2>
+      <p class="m-desc">Más allá del teclado, mouse o monitor tradicional, hay periféricos especializados. Identificá cada uno.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. Digitaliza una hoja o documento impreso mediante sensores ópticos para convertirlo en imagen digital:</div>
+        <select id="m2a1">
+          <option value="">Elegí una opción...</option>
+          <option value="escaner">Escáner (Entrada)</option>
+          <option value="plotter">Plotter (Salida)</option>
+          <option value="switch">Switch (Comunicación)</option>
+        </select>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Dibuja o imprime planos arquitectónicos y gráficos de gran formato:</div>
+        <select id="m2a2">
+          <option value="">Elegí una opción...</option>
+          <option value="lector_qr">Lector de códigos QR (Entrada)</option>
+          <option value="plotter">Plotter (Salida)</option>
+          <option value="hdd">Disco rígido HDD (Almacenamiento)</option>
+        </select>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. Lee un código QR o de barras y traduce ese patrón óptico en datos para el sistema:</div>
+        <select id="m2a3">
+          <option value="">Elegí una opción...</option>
+          <option value="parlante">Parlante / DAC (Salida)</option>
+          <option value="lector_qr">Lector de código QR (Entrada)</option>
+          <option value="router">Router (Comunicación)</option>
+        </select>
+      </div>
+
+      <button class="btn" onclick="checkM2()">Validar Misión 2</button>
+      <button class="btn btn-hint" onclick="showHint(2)">Pista</button>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+
+    <!-- MISION 3 -->
+    <div class="card mission-panel" id="panel-2" style="display:none;">
+      <h2 class="m-title">Misión 3 · Investigá Almacenamiento: HDD, Sólido y Óptico (100 pts)</h2>
+      <p class="m-desc">A diferencia de la memoria RAM (volátil), el almacenamiento secundario conserva datos al apagar el equipo. Compará sus tecnologías.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. ¿Qué soporte destaca por ofrecer gran capacidad a bajo costo por GB y se usa habitualmente para respaldos masivos o servidores, aunque tiene partes móviles?</div>
+        <label class="opt"><input type="radio" name="m3q1" value="a"> Almacenamiento magnético (Disco rígido HDD).</label>
+        <label class="opt"><input type="radio" name="m3q1" value="b"> Disco óptico (CD / DVD).</label>
+        <label class="opt"><input type="radio" name="m3q1" value="c"> Memoria RAM volátil.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. ¿Qué característica principal explica la alta velocidad y resistencia a golpes de un SSD (NVMe/SATA), pendrive o tarjeta microSD?</div>
+        <label class="opt"><input type="radio" name="m3q2" value="a"> Guardan datos en celdas de memoria flash electrónica sin partes mecánicas móviles.</label>
+        <label class="opt"><input type="radio" name="m3q2" value="b"> Usan discos de plástico giratorios leídos por un láser.</label>
+        <label class="opt"><input type="radio" name="m3q2" value="c"> Borran todo su contenido cada vez que se corta la luz.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. ¿Qué tecnología lee y graba datos mediante un láser sobre surcos o capas reflectantes en un disco (CD, DVD, Blu-ray)?</div>
+        <label class="opt"><input type="radio" name="m3q3" value="a"> Almacenamiento óptico.</label>
+        <label class="opt"><input type="radio" name="m3q3" value="b"> Almacenamiento magnético.</label>
+        <label class="opt"><input type="radio" name="m3q3" value="c"> Dispositivo mixto de red.</label>
+      </div>
+
+      <button class="btn" onclick="checkM3()">Validar Misión 3</button>
+      <button class="btn btn-hint" onclick="showHint(3)">Pista</button>
+      <div class="feedback" id="fb-3"></div>
+    </div>
+
+    <!-- MISION 4 -->
+    <div class="card mission-panel" id="panel-3" style="display:none;">
+      <h2 class="m-title">Misión 4 · Conectividad y Redes: Módem, Router y Switch (100 pts)</h2>
+      <p class="m-desc">Distinguí los roles de los equipos de interconexión en una red doméstica o escolar.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. Modula y demodula la señal del proveedor de Internet (fibra óptica, coaxial o satélite) para traducirla a datos digitales:</div>
+        <select id="m4a1">
+          <option value="">Elegí el equipo...</option>
+          <option value="modem">Módem</option>
+          <option value="switch">Switch</option>
+          <option value="impresora3d">Impresora 3D</option>
+        </select>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. Gestiona el tráfico de datos, asigna direcciones IP locales y dirige los paquetes hacia el destino correcto dentro o fuera de la red:</div>
+        <select id="m4a2">
+          <option value="">Elegí el equipo...</option>
+          <option value="router">Router (Enrutador)</option>
+          <option value="escaner">Escáner</option>
+          <option value="blu_ray">Disco Blu-ray</option>
+        </select>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. Interconecta múltiples dispositivos por cable dentro de una misma red local para compartir recursos de forma eficiente:</div>
+        <select id="m4a3">
+          <option value="">Elegí el equipo...</option>
+          <option value="switch">Switch (Conmutador)</option>
+          <option value="microfono">Micrófono</option>
+          <option value="plotter">Plotter</option>
+        </select>
+      </div>
+
+      <button class="btn" onclick="checkM4()">Validar Misión 4</button>
+      <button class="btn btn-hint" onclick="showHint(4)">Pista</button>
+      <div class="feedback" id="fb-4"></div>
+    </div>
+
+    <!-- MISION 5 -->
+    <div class="card mission-panel" id="panel-4" style="display:none;">
+      <h2 class="m-title">Misión 5 · Descubrí los Dispositivos Mixtos (100 pts)</h2>
+      <p class="m-desc">Los dispositivos mixtos (bidireccionales o de E/S) combinan funciones de entrada y salida en un mismo hardware.</p>
+
+      <div class="q-block">
+        <div class="q-text">1. ¿Por qué una pantalla táctil es un dispositivo mixto?</div>
+        <label class="opt"><input type="radio" name="m5q1" value="a"> Porque muestra imagen como salida y registra las pulsaciones del dedo como entrada.</label>
+        <label class="opt"><input type="radio" name="m5q1" value="b"> Porque solo sirve para guardar archivos en la nube.</label>
+        <label class="opt"><input type="radio" name="m5q1" value="c"> Porque únicamente emite sonido.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">2. ¿Qué equipo de oficina combina una función de salida y otra de entrada en un mismo aparato?</div>
+        <label class="opt"><input type="radio" name="m5q2" value="a"> Impresora multifunción (imprime = salida; escanea = entrada).</label>
+        <label class="opt"><input type="radio" name="m5q2" value="b"> Teclado numérico independiente.</label>
+        <label class="opt"><input type="radio" name="m5q2" value="c"> Proyector de aula.</label>
+      </div>
+
+      <div class="q-block">
+        <div class="q-text">3. ¿Cuál de estos ejemplos corresponde a un dispositivo mixto inmersivo?</div>
+        <label class="opt"><input type="radio" name="m5q3" value="a"> Casco de realidad virtual o mixta (proyecta entornos 3D y capta movimiento de cabeza/manos).</label>
+        <label class="opt"><input type="radio" name="m5q3" value="b"> Platos magnéticos de un disco HDD.</label>
+        <label class="opt"><input type="radio" name="m5q3" value="c"> Cable de red sin conectores.</label>
+      </div>
+
+      <button class="btn" onclick="checkM5()">Validar Misión 5</button>
+      <button class="btn btn-hint" onclick="showHint(5)">Pista</button>
+      <div class="feedback" id="fb-5"></div>
+    </div>
+
+    <div class="card cert-box">
+      <h3 style="margin:0 0 6px; color:var(--navy);">Registro de Misiones · Módulo 3 Hardware (2027)</h3>
+      <p style="margin:0 0 8px; font-size:14px;">Completá las 5 misiones para obtener tu código de cierre del laboratorio.</p>
+      <div id="cert-summary" style="font-size:14px; font-weight:600;">Estado: En progreso</div>
+      <div class="code-badge" id="cert-code">HW27-PENDIENTE</div>
+    </div>
+  </div>
+
+  <script>
+    const scores = [0, 0, 0, 0, 0];
+    const done = [false, false, false, false, false];
+    let seconds = 0;
+    setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('hud-timer').textContent = `Tiempo: ${m}:${s}`;
+    }, 1000);
+
+    function selectTab(idx) {
+      document.querySelectorAll('.mission-panel').forEach((p, i) => p.style.display = (i === idx) ? 'block' : 'none');
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    function setFeedback(mIdx, type, msg) {
+      const fb = document.getElementById(`fb-${mIdx}`);
+      fb.className = `feedback ${type}`;
+      fb.innerHTML = msg;
+    }
+
+    function showHint(mIdx) {
+      const hints = {
+        1: "Pista: pensá si la información entra a la PC, sale de la PC o viaja en doble sentido por una red.",
+        2: "Pista: digitalizar una hoja o leer un QR mete datos al sistema; dibujar planos grandes saca un resultado físico.",
+        3: "Pista: HDD = platos magnéticos; SSD/flash = memoria electrónica sin partes móviles; CD/DVD/BD = láser.",
+        4: "Pista: módem = modula/demodula señal del proveedor; router = dirige paquetes/IP; switch = conecta equipos por cable en red local.",
+        5: "Pista: un dispositivo mixto hace dos cosas de distinto sentido (por ejemplo, mostrar/imprimir y captar toque/escaneo/movimiento)."
+      };
+      setFeedback(mIdx, "warn", hints[mIdx]);
+    }
+
+    function getRadio(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : null;
+    }
+
+    function finalize(mIdx, right, total, okMsg, retryMsg) {
+      const pts = Math.round((right / total) * 100);
+      scores[mIdx - 1] = pts;
+      done[mIdx - 1] = (right >= Math.ceil(total * 0.66));
+      if (done[mIdx - 1]) {
+        document.getElementById(`tab-${mIdx - 1}`).classList.add('done');
+        setFeedback(mIdx, "ok", `${okMsg} (${pts}/100 pts)`);
+      } else {
+        setFeedback(mIdx, "err", `${retryMsg} (${pts}/100 pts).`);
+      }
+      updateHud();
+    }
+
+    function checkM1() {
+      const q1 = getRadio('m1q1'), q2 = getRadio('m1q2'), q3 = getRadio('m1q3');
+      if (!q1 || !q2 || !q3) return setFeedback(1, "warn", "Respondé las 3 preguntas de la Misión 1.");
+      let r = 0;
+      if (q1 === "a") r++;
+      if (q2 === "a") r++;
+      if (q3 === "a") r++;
+      finalize(1, r, 3, "¡Misión 1 superada! Identificaste bien la dirección del flujo.", "Revisá cómo viajan los datos en entrada, salida y comunicación.");
+    }
+
+    function checkM2() {
+      const a1 = document.getElementById('m2a1').value;
+      const a2 = document.getElementById('m2a2').value;
+      const a3 = document.getElementById('m2a3').value;
+      if (!a1 || !a2 || !a3) return setFeedback(2, "warn", "Seleccioná una opción en los 3 casos.");
+      let r = 0;
+      if (a1 === "escaner") r++;
+      if (a2 === "plotter") r++;
+      if (a3 === "lector_qr") r++;
+      finalize(2, r, 3, "¡Misión 2 superada! Clasificaste los periféricos con precisión.", "Repasá cuáles captan información y cuáles la presentan.");
+    }
+
+    function checkM3() {
+      const q1 = getRadio('m3q1'), q2 = getRadio('m3q2'), q3 = getRadio('m3q3');
+      if (!q1 || !q2 || !q3) return setFeedback(3, "warn", "Respondé las 3 preguntas de la Misión 3.");
+      let r = 0;
+      if (q1 === "a") r++;
+      if (q2 === "a") r++;
+      if (q3 === "a") r++;
+      finalize(3, r, 3, "¡Misión 3 superada! Comparaste HDD, estado sólido y óptico.", "Revisá el cuadro comparativo de almacenamiento del Módulo 3.");
+    }
+
+    function checkM4() {
+      const a1 = document.getElementById('m4a1').value;
+      const a2 = document.getElementById('m4a2').value;
+      const a3 = document.getElementById('m4a3').value;
+      if (!a1 || !a2 || !a3) return setFeedback(4, "warn", "Completá los 3 selectores de red.");
+      let r = 0;
+      if (a1 === "modem") r++;
+      if (a2 === "router") r++;
+      if (a3 === "switch") r++;
+      finalize(4, r, 3, "¡Misión 4 superada! Distinguiste módem, router y switch.", "Verificá la función específica de cada equipo de red.");
+    }
+
+    function checkM5() {
+      const q1 = getRadio('m5q1'), q2 = getRadio('m5q2'), q3 = getRadio('m5q3');
+      if (!q1 || !q2 || !q3) return setFeedback(5, "warn", "Respondé las 3 preguntas de la Misión 5.");
+      let r = 0;
+      if (q1 === "a") r++;
+      if (q2 === "a") r++;
+      if (q3 === "a") r++;
+      finalize(5, r, 3, "¡Misión 5 superada! Reconociste dispositivos mixtos bidireccionales.", "Revisá qué funciones combinan entrada y salida en un mismo equipo.");
+    }
+
+    function updateHud() {
+      const total = scores.reduce((a, b) => a + b, 0);
+      const completed = done.filter(Boolean).length;
+      const pct = Math.round((completed / 5) * 100);
+      document.getElementById('hud-score').textContent = `Puntaje: ${total} / 500`;
+      document.getElementById('hud-missions').textContent = `Misiones: ${completed} / 5`;
+      document.getElementById('prog-bar').style.width = `${pct}%`;
+      document.getElementById('prog-label').textContent = `Progreso: ${pct}% (${completed} de 5 misiones completadas)`;
+      updateCert();
+    }
+
+    function updateCert() {
+      const total = scores.reduce((a, b) => a + b, 0);
+      const completed = done.filter(Boolean).length;
+      const name = document.getElementById('student-name').value.trim() || 'Estudiante';
+      if (completed === 5) {
+        document.getElementById('cert-summary').textContent =
+          `¡Laboratorio completado! ${name} obtuvo ${total}/500 puntos en ${seconds} segundos.`;
+        document.getElementById('cert-code').textContent = `M3-2027-${total}-${seconds}S`;
+      } else {
+        document.getElementById('cert-summary').textContent =
+          `Estado (${name}): ${completed}/5 misiones superadas · Puntaje: ${total}/500.`;
+        document.getElementById('cert-code').textContent = "HW27-PENDIENTE";
+      }
+    }
+
+    function toggleTeacher() {
+      const tp = document.getElementById('teacher-panel');
+      tp.style.display = (tp.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function resetGame() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
